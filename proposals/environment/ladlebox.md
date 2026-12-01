@@ -5,7 +5,8 @@
 ## 1. App and domains
 
 - **Authors / GitHub handles (required):** Bolin Lai (@BolinLai)
-- **Reference app or website / URL (required):** Ladlebox, an independently branded synthetic meal-kit subscription; workflow reference: HelloFresh US ([FAQ](https://www.hellofresh.com/about/faq), [getting started](https://www.hellofresh.com/about/gettingstarted), [pause or cancel](https://www.hellofresh.com/about/how-to-cancel-hellofresh-subscription)). Ladlebox defines its own menus, recipes, prices, offers and policies, and copies no HelloFresh code, branding, screenshots, recipes, photos, customer data or policy text.
+- **Reference app or website / URL (required):** Ladlebox, a synthetic meal-kit subscription modelled on [HelloFresh US](https://www.hellofresh.com/about/faq)
+  - Workflow sources: HelloFresh US [FAQ](https://www.hellofresh.com/about/faq), [getting started](https://www.hellofresh.com/about/gettingstarted) and [pause or cancel](https://www.hellofresh.com/about/how-to-cancel-hellofresh-subscription). Ladlebox is independently branded, defines its own menus, recipes, prices, offers and policies, and copies no HelloFresh code, branding, screenshots, recipes, photos, customer data or policy text.
 - **Primary domain (required):** Food & dining
 - **Secondary domains (optional):** Shopping & groceries
 
@@ -145,9 +146,10 @@ For internal personal Apps, state which workflow needs each App and whether the 
 | [#37 FreshCart](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/37) | On-demand grocery orders with substitutions. Ladlebox has no cart; a box recurs weekly unless the account acts. |
 | [#111 Plateway](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/111) | Restaurant delivery of prepared dishes. Ladlebox ships ingredients on a weekly schedule. |
 | [#290 TablePlan](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/290) | One-off catering orders with booking and change cutoffs. Ladlebox's cutoffs repeat every week and default to shipping. |
+| [#302 Nomnibus](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/302) | Employer-paid workplace lunch: restaurants deliver prepared meals to an office each workday, an autopilot picks around the employee's allergens before a daily cutoff, and a company subsidy limits the charge. It shares the cutoff, auto-pick and skip pattern. Ladlebox is a consumer-paid household subscription: weekly ingredient boxes shipped to a home address, a cutoff in the service's time zone rather than the household's, plan and price changes, pause, cancellation with retention offers, reactivation and promo codes, and shipment states (in transit, delayed, lost) with credits. Neither depends on the other. |
 | [#15 Cadence](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/15) and [#20](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/20) | Class-credit plans and a music subscription exit. Ladlebox's retention flow is one part of a product whose core is weekly fulfilment. |
 
-A search of all 249 proposal files in the 289 open and closed PRs (2026-11-28) for "meal kit", "HelloFresh", "Blue Apron", "subscription box" and "skip a week" found no other meal-kit proposal.
+A search of all 249 proposal files in the 289 open and closed PRs (2026-11-28) for "meal kit", "HelloFresh", "Blue Apron", "subscription box" and "skip a week" found no other meal-kit proposal. #302, opened on 2026-11-29, was added after that search.
 
 ## 4. Construction plan and effort
 
