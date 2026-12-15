@@ -205,7 +205,7 @@ function build(data, nowText) {
         applied.push({credit_id: c.credit_id, amount_cents: take});
         if (charged) c.applied.push({box_id: boxId(data.account_id, w), amount_cents: take});
       }
-      byWeek.set(w, {charged, ...q, discount_cents: discount, discount_id: grant?.discount_id || null, total_cents: total,
+      byWeek.set(w, {charged, ...q, discount_cents: discount, discount_id: grant?.discount_id || null, discount_percent: grant?.percent || 0, total_cents: total,
         credits_cents: used, credits_applied: applied, card_cents: due, charged_at: charged ? T.iso(s.lock.locked, zone) : null});
       if (!charged) for (const a of applied) credits.find(c => c.credit_id === a.credit_id).remaining += a.amount_cents;
     }

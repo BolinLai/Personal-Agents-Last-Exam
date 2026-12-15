@@ -76,7 +76,7 @@ function boxView(L, week, {detail = false} = {}) {
     recipes: [...selection.map(id => ({id, source: 'selected'})), ...fill.map(id => ({id, source: 'chefs_choice'}))]
       .map(x => ({...recipeSummary(L, x.id, week), source: x.source})),
     price: m ? {charged: m.charged, per_serving_cents: m.per_serving_cents ?? 0, subtotal_cents: m.subtotal_cents ?? 0,
-      premium_cents: m.premium_cents ?? 0, shipping_cents: m.shipping_cents ?? 0, discount_cents: m.discount_cents,
+      premium_cents: m.premium_cents ?? 0, shipping_cents: m.shipping_cents ?? 0, discount_cents: m.discount_cents, discount_percent: m.discount_percent || 0,
       total_cents: m.total_cents, credits_cents: m.credits_cents, card_cents: m.card_cents, charged_at: m.charged_at || null} : null,
     warnings: warnings(L, open ? selection : s.contents, pref, rec),
     substitutions: (rec?.substitutions || []).filter(x => Date.parse(x.at) <= L.now).map(x => ({

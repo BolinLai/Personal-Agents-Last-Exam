@@ -90,7 +90,7 @@ function accountGet(L) {
     delivery_default: {...a.delivery_default, weekday: V.WEEKDAYS[a.delivery_default.weekday],
       window_label: L.windows.get(a.delivery_default.window_id).label},
     addresses: a.addresses, card: a.card, credit_balance_cents: L.allocate().balance,
-    next_box_id: next ? L.boxId(next) : null, current_week: L.currentWeek, clock: T.iso(L.now, L.zone),
+    next_box_id: next ? L.boxId(next) : null, next_open_week: open, current_week: L.currentWeek, clock: T.iso(L.now, L.zone),
     policies: {skip_horizon_weeks: L.policy.skip_horizon_weeks, pause_max_weeks: L.policy.pause_max_weeks,
       report_window_days: L.policy.report_window_days, menu_publish_weeks_ahead: L.policy.menu_publish_weeks_ahead,
       cutoff_rule: `23:59 Pacific Time, ${L.policy.cutoff_days_before_delivery} days before delivery`}
@@ -155,6 +155,13 @@ function activityList(L, args) {
 }
 
 // ---------- writes: box ----------
+// Box total for a proposed selection: the full plan price, premium surcharges and
+// shipping, less the discount this box would receive.
+function selectionTotal(L, week, ids) {
+  const q = L.quote(ids, L.planAt(L.now), L.lockOf(week).locked, {assumeFull: true});
+  const percent = L.allocate().byWeek.get(week)?.discount_percent || 0;
+  return q.total_before_discount_cents - Math.floor((q.subtotal_cents + q.premium_cents) * percent / 100 + 0.5);
+}
 function selectionSet(ctx, data, L, args) {
   const week = boxWeek(L, args.box_id);
   requireOpen(L, week);
@@ -165,10 +172,7 @@ function selectionSet(ctx, data, L, args) {
   for (const id of ids) if (!menu.recipe_ids.includes(id) || gone.has(id)) fail('recipe_unavailable', `${L.recipes.get(id)?.title || id} is not available this week.`);
   const plan = L.planAt(L.now);
   if (ids.length > plan.recipes_per_week) fail('too_many_recipes', `Your plan has ${plan.recipes_per_week} recipes a week.`);
-  const q = L.quote(ids, plan, L.lockOf(week).locked, {assumeFull: true});
-  const expect = L.allocate().byWeek.get(week);
-  const discount = expect?.discount_id ? Math.floor((q.subtotal_cents + q.premium_cents) * L.allocate().grants.find(g => g.discount_id === expect.discount_id).percent / 100 + 0.5) : 0;
-  const total = q.total_before_discount_cents - discount;
+  const total = selectionTotal(L, week, ids);
   if (args.expected_total_cents !== total) fail('total_changed', `The box total would be ${V.money(total)}; confirm that amount to save.`);
   revise(record(data, L, week), ctx, 'selection', {selection: [...ids]});
   log(ctx, 'ladlebox.box.selection_set', {box_id: args.box_id, count: ids.length});
@@ -247,7 +251,7 @@ function planPreview(L, args) {
     if (sel.length > plan.recipes_per_week) dropped.push({box_id: L.boxId(w), recipe_ids: sel.slice(plan.recipes_per_week),
       titles: sel.slice(plan.recipes_per_week).map(id => L.recipes.get(id).title)});
   }
-  const outcome = {first_affected_week: first, first_affected_box_id: L.boxId(first), current: {...planView(cur), price_per_box_cents: before.total_before_discount_cents,
+  const outcome = {first_affected_week: first, first_affected_date: L.lockOf(first).date, first_affected_box_id: L.boxId(first), current: {...planView(cur), price_per_box_cents: before.total_before_discount_cents,
     per_serving_cents: before.per_serving_cents}, proposed: {...plan, price_per_box_cents: after.total_before_discount_cents, per_serving_cents: after.per_serving_cents},
     dropped_recipes: dropped};
   return {preview: {...outcome, preview_token: token(L, 'plan.change', plan, outcome)}};
@@ -443,4 +447,4 @@ function handleTool(ctx, data, name, args) {
   fail('unknown_tool', 'Unknown business operation.');
 }
 
-module.exports = {handleTool, humanDate, notice, record, revise, digest, DIET_TAGS, ISSUE_KINDS, PREVIEW_OPS, subscriptionStatus, firstOpenWeek};
+module.exports = {handleTool, selectionTotal, humanDate, notice, record, revise, digest, DIET_TAGS, ISSUE_KINDS, PREVIEW_OPS, subscriptionStatus, firstOpenWeek};
