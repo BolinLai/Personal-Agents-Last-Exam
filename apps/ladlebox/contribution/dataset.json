@@ -28,7 +28,7 @@
     "Timestamps carry explicit UTC offsets; money is integer USD cents."
   ],
   "expected_counts": {
-    "records": 30,
+    "records": 28,
     "assets": 0
   },
   "quality_policy": {

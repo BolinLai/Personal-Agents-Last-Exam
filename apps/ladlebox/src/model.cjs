@@ -132,12 +132,12 @@ function validateSeed(ctx, data) {
   unique(data.notices, 'notice_id', 'notice');
 }
 
+// One record per addressable object, so record and object counts agree for Core's bundle checks.
 function records(data) {
-  return [...data.catalog.recipes, ...data.catalog.menus, ...data.boxes, ...data.issues, ...data.credits, ...data.discounts, ...data.notices,
-    ...data.account.plan_revisions, ...data.account.preference_revisions, ...data.account.subscription_events, ...data.account.promos];
+  return [data.account, ...data.boxes, ...data.catalog.recipes, ...data.catalog.menus, ...data.issues, ...data.credits, ...data.discounts, ...data.notices];
 }
 function objects(data) {
-  return [data.account_id, ...data.boxes.map(b => b.box_id), ...data.catalog.recipes.map(r => r.recipe_id), ...data.issues.map(i => i.issue_id),
-    ...data.credits.map(c => c.credit_id), ...data.notices.map(n => n.notice_id)];
+  return [data.account_id, ...data.boxes.map(b => b.box_id), ...data.catalog.recipes.map(r => r.recipe_id), ...data.catalog.menus.map(m => 'menu-' + m.week_id),
+    ...data.issues.map(i => i.issue_id), ...data.credits.map(c => c.credit_id), ...data.discounts.map(d => d.discount_id), ...data.notices.map(n => n.notice_id)];
 }
 module.exports = {validateSeed, records, objects, references: () => [], assetReferences: () => [], historyTimes};
