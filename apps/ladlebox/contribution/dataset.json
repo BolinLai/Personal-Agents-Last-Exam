@@ -1,0 +1,44 @@
+{
+  "schema_version": "pale.dataset.v1",
+  "dataset_id": "ladlebox-minimal",
+  "version": "1.0.0",
+  "description": "Hand-authored synthetic smoke fixture for business tests (fixtures/minimal.json). The evaluation seeds are declared separately when generated.",
+  "record_source_ids": [
+    "authored"
+  ],
+  "sources": [
+    {
+      "source_id": "authored",
+      "kind": "synthetic",
+      "description": "Hand-authored recipes, menus and a six-week household history; no external collection.",
+      "uri": null,
+      "license": "MIT",
+      "usage": "permitted",
+      "collection": null,
+      "generation": {
+        "method": "manual",
+        "tool": "scripts/build-minimal.cjs",
+        "tool_version": "1.0.0",
+        "seed": null,
+        "parameters": {}
+      }
+    }
+  ],
+  "transformations": [
+    "Timestamps carry explicit UTC offsets; money is integer USD cents."
+  ],
+  "expected_counts": {
+    "records": 30,
+    "assets": 0
+  },
+  "quality_policy": {
+    "duplicate_records": "reject",
+    "duplicate_assets": "reject",
+    "missing_assets": "allow_declared"
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": "Smoke fixture only; realism review applies to the evaluation seeds."
+  }
+}
