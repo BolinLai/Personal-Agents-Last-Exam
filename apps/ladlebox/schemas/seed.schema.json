@@ -260,6 +260,14 @@
                       "carbs_g": {
                         "type": "number",
                         "minimum": 0
+                      },
+                      "sodium_mg": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "potassium_mg": {
+                        "type": "number",
+                        "minimum": 0
                       }
                     },
                     "required": [
@@ -436,6 +444,14 @@
                     "minimum": 0
                   },
                   "carbs_g": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "sodium_mg": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "potassium_mg": {
                     "type": "number",
                     "minimum": 0
                   }

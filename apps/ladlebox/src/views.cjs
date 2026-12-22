@@ -12,15 +12,19 @@ function recipeSummary(L, id, week) {
     contains: r.contains, may_contain: r.may_contain, calories: r.calories, prep_minutes: r.prep_minutes,
     premium_surcharge_cents: r.premium_surcharge_cents, available: !gone.has(id)};
 }
+// Per serving. kcal and macros sum to 0 when unknown; sodium and potassium are
+// null unless the recipe or at least one of its ingredients states them.
+const NUTRIENTS = ['kcal', 'protein_g', 'fat_g', 'carbs_g', 'sodium_mg', 'potassium_mg'];
+const OPTIONAL = new Set(['sodium_mg', 'potassium_mg']);
 function nutrition(L, r) {
-  if (r.nutrition) return r.nutrition;
-  const sum = {kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0};
+  if (r.nutrition) return Object.fromEntries(NUTRIENTS.map(k => [k, r.nutrition[k] ?? (OPTIONAL.has(k) ? null : 0)]));
+  const sum = Object.fromEntries(NUTRIENTS.map(k => [k, 0])), known = new Set();
   for (const x of r.ingredients) {
     const n = L.ingredients.get(x.ingredient_id)?.nutrition_per_100g;
     if (!n) continue;
-    for (const k of Object.keys(sum)) sum[k] += (n[k] || 0) * x.grams / 100;
+    for (const k of NUTRIENTS) if (n[k] != null) { sum[k] += n[k] * x.grams / 100; known.add(k); }
   }
-  return {kcal: Math.round(sum.kcal), protein_g: Math.round(sum.protein_g), fat_g: Math.round(sum.fat_g), carbs_g: Math.round(sum.carbs_g)};
+  return Object.fromEntries(NUTRIENTS.map(k => [k, OPTIONAL.has(k) && !known.has(k) ? null : Math.round(sum[k])]));
 }
 function recipeDetail(L, id) {
   const r = L.recipes.get(id);

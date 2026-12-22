@@ -33,7 +33,7 @@ tool('account.get', 'Read the household account: subscription status, plan and p
   {}, [], {account: OBJ});
 tool('menu.list', 'Read one published week\'s menu: each recipe\'s title, diet tags, allergens (contains / may contain), calories, prep time, premium surcharge per serving, availability and any conflict with the account\'s exclusions. Fails with menu_not_published before the menu is out.', true,
   {week_id: WEEK, include_unavailable: {type: 'boolean'}}, ['week_id'], {week_id: WEEK, published_at: {type: 'string'}, box_id: {anyOf: [BOX, {type: 'null'}]}, recipes: ARR});
-tool('recipe.get', 'Read one recipe: ingredients with grams per serving and allergens, nutrition per serving, steps and surcharge.', true,
+tool('recipe.get', 'Read one recipe: ingredients with grams per serving and allergens, nutrition per serving (kcal, protein, fat and carbohydrate; sodium and potassium in mg when known), steps and surcharge.', true,
   {recipe_id: ID}, ['recipe_id'], {recipe: OBJ});
 tool('boxes.list', 'List the account\'s boxes in a week range (default: two weeks back to the skip horizon) with derived status, delivery date and window, cutoff in the account zone and in Pacific Time, selection, chef\'s-choice fill, price and warnings.', true,
   {from_week: WEEK, to_week: WEEK}, [], {boxes: ARR});

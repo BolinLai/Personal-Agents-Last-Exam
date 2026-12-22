@@ -145,7 +145,7 @@
   },
   {
     "name": "ladlebox.recipe.get",
-    "description": "Read one recipe: ingredients with grams per serving and allergens, nutrition per serving, steps and surcharge.",
+    "description": "Read one recipe: ingredients with grams per serving and allergens, nutrition per serving (kcal, protein, fat and carbohydrate; sodium and potassium in mg when known), steps and surcharge.",
     "read_only": true,
     "scope": "ladlebox.recipe.get",
     "resource_target": "current account",

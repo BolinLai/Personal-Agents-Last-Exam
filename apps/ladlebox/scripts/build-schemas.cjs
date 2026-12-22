@@ -15,6 +15,9 @@ const DIET = {enum: ['vegetarian', 'vegan', 'pescatarian', 'calorie_smart', 'car
 const list = (items, max = 100000, extra = {}) => ({type: 'array', items, maxItems: max, ...extra});
 const obj = (properties, required = Object.keys(properties)) => ({type: 'object', properties, required, additionalProperties: false});
 const opt = (properties, required) => obj(properties, required);
+// Nutrition: energy and macros required; sodium and potassium (mg) optional, so older seeds still load.
+const N = {type: 'number', minimum: 0};
+const NUTRITION = obj({kcal: N, protein_g: N, fat_g: N, carbs_g: N, sodium_mg: N, potassium_mg: N}, ['kcal', 'protein_g', 'fat_g', 'carbs_g']);
 const NULLABLE = s => ({anyOf: [s, {type: 'null'}]});
 const SOURCE_KINDS = {enum: ['real', 'filled', 'synthetic', 'mixed']};
 
@@ -47,13 +50,13 @@ const seed = {
     catalog: obj({
       ingredients: list(opt({ingredient_id: ID, name: TEXT(120), contains: list(ALLERGEN, 9, {uniqueItems: true}), may_contain: list(ALLERGEN, 9, {uniqueItems: true}),
         category: TEXT(60), fdc_id: NULLABLE({type: 'integer', minimum: 1}),
-        nutrition_per_100g: NULLABLE(obj({kcal: {type: 'number', minimum: 0}, protein_g: {type: 'number', minimum: 0}, fat_g: {type: 'number', minimum: 0}, carbs_g: {type: 'number', minimum: 0}}))},
+        nutrition_per_100g: NULLABLE(NUTRITION)},
       ['ingredient_id', 'name', 'contains', 'may_contain'])),
       recipes: list(opt({recipe_id: ID, title: TEXT(160), subtitle: TEXT(200, 0), description: TEXT(2000, 0), cuisine: TEXT(60),
         diet_tags: list(DIET, 9, {uniqueItems: true}), ingredients: list(obj({ingredient_id: ID, grams: {type: 'number', minimum: 0, maximum: 2000}}), 40, {minItems: 1}),
         contains: list(ALLERGEN, 9, {uniqueItems: true}), may_contain: list(ALLERGEN, 9, {uniqueItems: true}), calories: {type: 'integer', minimum: 0, maximum: 3000},
         prep_minutes: {type: 'integer', minimum: 1, maximum: 240}, premium_surcharge_cents: CENTS, image: NULLABLE(TEXT(200)),
-        nutrition: obj({kcal: {type: 'number', minimum: 0}, protein_g: {type: 'number', minimum: 0}, fat_g: {type: 'number', minimum: 0}, carbs_g: {type: 'number', minimum: 0}}),
+        nutrition: NUTRITION,
         steps: list(TEXT(1000), 20), provenance: SOURCE_KINDS},
       ['recipe_id', 'title', 'diet_tags', 'ingredients', 'contains', 'may_contain', 'calories', 'prep_minutes', 'premium_surcharge_cents'])),
       menus: list(opt({week_id: WEEK, published_at: AT, recipe_ids: list(ID, 200, {minItems: 1}), reference_count: {type: 'integer', minimum: 0},

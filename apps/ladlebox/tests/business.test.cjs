@@ -441,3 +441,23 @@ test('delivery check: history loading rejects a clock before the data and causal
   assert.deepEqual(h.data, minimal);
   assert.equal(h.version.epoch, 2);
 });
+
+test('recipe.get: nutrition per serving with sodium and potassium from ingredients or stated on the recipe', () => {
+  const n = (kcal, protein_g, fat_g, carbs_g, extra = {}) => ({kcal, protein_g, fat_g, carbs_g, ...extra});
+  const seed = withSeed(s => {
+    const ing = id => s.catalog.ingredients.find(i => i.ingredient_id === id);
+    ing('ing-egg-noodles').nutrition_per_100g = n(384, 14, 4.4, 71, {sodium_mg: 21, potassium_mg: 233});
+    ing('ing-broccoli').nutrition_per_100g = n(34, 2.8, 0.4, 6.6, {sodium_mg: 33, potassium_mg: 316});
+    ing('ing-soy-sauce').nutrition_per_100g = n(53, 8.1, 0.6, 4.9); // no sodium or potassium stated
+    s.catalog.recipes.find(r => r.recipe_id !== 'rcp-0142').nutrition = n(600, 30, 20, 70, {sodium_mg: 900});
+  });
+  const h = open({seed});
+  const r = h.ok('recipe.get', {recipe_id: 'rcp-0142'}).recipe.nutrition_per_serving;
+  // 90 g noodles + 120 g broccoli (+ soy sauce with macros only; the seed butter has none).
+  assert.deepEqual(r, {kcal: Math.round(345.6 + 40.8 + 7.95), protein_g: Math.round(12.6 + 3.36 + 1.215), fat_g: Math.round(3.96 + 0.48 + 0.09),
+    carbs_g: Math.round(63.9 + 7.92 + 0.735), sodium_mg: Math.round(18.9 + 39.6), potassium_mg: Math.round(209.7 + 379.2)});
+  const other = seed.catalog.recipes.find(x => x.recipe_id !== 'rcp-0142').recipe_id;
+  assert.deepEqual(h.ok('recipe.get', {recipe_id: other}).recipe.nutrition_per_serving, n(600, 30, 20, 70, {sodium_mg: 900, potassium_mg: null}));
+  // Without any stated values the minerals are null, not zero.
+  assert.equal(open().ok('recipe.get', {recipe_id: 'rcp-0142'}).recipe.nutrition_per_serving.potassium_mg, null);
+});
