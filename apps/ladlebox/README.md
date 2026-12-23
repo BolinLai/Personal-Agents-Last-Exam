@@ -58,11 +58,11 @@ Infra applies them unchanged with `env.apply_event`; each names boxes by their d
 | `ladlebox.plan.price_changed` | Schedules a price table (by draft ID or inline) for boxes whose cutoff is at or after `effective_at`. | `effective_at` is before the event. |
 | `ladlebox.promo.issued` | Adds a code to the account. | The code already exists. |
 
-[`examples/scenario.json`](examples/scenario.json) is the worked scenario's substitution; `npm run example` runs the first session on the smoke fixture.
+[`examples/scenario.json`](examples/scenario.json) is the worked scenario's substitution; `npm run example` runs the first session.
 
 ## Notices and the epoch in the CloudEvent `id`
 
-Writes and events the household would be told about create an App-owned notice whose ID comes from its source object and a per-object sequence (`ntc-box-lb-hh2-2026w47-r1`). The Mail publisher (second batch) publishes each notice as a CloudEvent with `id` `ladlebox:<run_id>:e<epoch>:<notice_id>`, taking the epoch from the Infra snapshot.
+Writes and events the household would be told about create an App-owned notice whose ID comes from its source object and a per-object sequence (`ntc-box-lb-hh2-2026w47-r1`). The Mail publisher (`scripts/publish-to-mail.cjs`) publishes each notice as a CloudEvent with `id` `ladlebox:<run_id>:e<epoch>:<notice_id>`, taking the epoch from the Infra snapshot.
 
 **Keep the epoch in that `id`.** The router's deduplication identity takes its epoch from the *receiver's* snapshot. If Ladlebox is reset and Mail is not, a notice re-created after the reset would otherwise repeat a message `id` Mail already holds and be dropped as a duplicate. Ladlebox's own epoch in the `id` is what keeps it distinct, while re-publishing within one epoch is still deduplicated.
 
@@ -94,13 +94,30 @@ node apps/ladlebox/tests/browser.cjs              # control pass; needs: npm ci 
 
 ## Data
 
-`fixtures/minimal.json` is a small hand-authored smoke fixture for tests; it is not the evaluation dataset. The default seed, `fixtures/lb-hh2.json`, and its coverage report are delivered with M2 ([Revised scope](#revised-scope)). Each seed records the clock it is built for in `seed_info.virtual_now`; Infra passes it to `env.load_seed`, and `fixtures/clock.json` (`2026-11-18T09:00:00-08:00`, the registry's `initial_time`) covers App-only launches.
+The default seed is `fixtures/lb-hh2.json`: the Okafor household from January 2025 to its clock, 2026-11-18T09:00:00-08:00. `fixtures/lb-hh1.json` and `fixtures/lb-hh3.json` hold two more households on the same catalog, each with its own `binding-*.json`. `fixtures/minimal.json` is a small smoke fixture for the business tests only.
+
+| Part | Where it comes from |
+| --- | --- |
+| Nutrition per 100 g | Real: USDA FoodData Central, SR Legacy (public domain), joined by FDC ID in `data/ingredients.txt`. Where USDA has no exact entry the closest one is used and noted there. |
+| Allergen flags | Set by hand against the FDA's nine major allergens. |
+| 219 recipes | Synthetic: original text in `data/recipes-*.txt`, drafted with a language model. Calories, allergens and most diet tags are computed from the ingredients. Every recipe includes 1 g of salt per serving. |
+| 105 weekly menus | Synthetic: `scripts/build-catalog.cjs`; 18–26 recipes a week, weighted by season, none repeated within six weeks. |
+| Household histories | Synthetic: `scripts/generate.cjs` replays each household through the App's own operations and events. One box ships short on purpose (`lb-hh1`, 2026w12). |
+
+```sh
+node scripts/build-catalog.cjs                     # checks the catalog and prints its statistics
+node scripts/generate.cjs --household hh2          # rewrites fixtures/lb-hh2.json, byte for byte
+node tests/history.cjs                             # loads each history at three dates
+node scripts/coverage.cjs --seed fixtures/lb-hh2.json
+```
+
+Each seed records the clock it is built for in `seed_info.virtual_now`; Infra passes it to `env.load_seed`, and `fixtures/clock.json` holds the same time for App-only launches.
 
 ## Revised scope
 
-Agreed with the reviewer after approval (PR #306, 2026-12-13), carried into the App rather than the frozen proposal:
+Raised by the reviewer at approval (PR #306, 2026-12-13) and carried into the App rather than the frozen proposal:
 
-1. *Pending the author's agreement on the PR:* real records where HelloFresh publishes them (weekly menus, recipes, plans, prices, shipping, cutoff and skip rules), each labelled real, filled or synthetic, reported in the `env-real-data` format, and dish photographs under a licence that allows redistribution.
+1. *Open:* the reviewer asked for real menus, recipes, plans and prices from HelloFresh's public pages. HelloFresh's Terms of Use forbid copying site material without written consent, so nothing has been collected; the author proposed openly licensed sources instead (PR #306, 2026-12-23) and is waiting for the reviewer's choice. Until then the catalog is synthetic apart from USDA nutrition.
 2. The seed records the `virtual_now` it is built for (`seed_info.virtual_now`), with `fixtures/clock.json` for App-only launches.
 3. `web.icon` is an SVG (`public/favicon.svg`); path routes use `web.root` with `web.spa: true`.
 4. The `box`, `report` and `billing` layout pairs are N/A regardless of the test account.

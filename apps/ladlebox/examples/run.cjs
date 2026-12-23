@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 'use strict';
-// The worked scenario on the smoke fixture, App-only: a substitution adds peanut
+// The worked scenario on the default seed, App-only: a substitution adds peanut
 // to a locked box, then the agent updates exclusions and skips the Thanksgiving week.
 const {open} = require('../tests/harness.cjs');
 const scenario = require('./scenario.json');
-const h = open();
+const h = open({seed: require('../fixtures/lb-hh2.json')});
 const show = (label, value) => console.log(label.padEnd(28), value);
 const box = id => h.ok('box.get', {box_id: id}).box;
 
