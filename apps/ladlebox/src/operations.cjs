@@ -149,7 +149,10 @@ function activityList(L, args) {
   for (const n of d.notices) items.push({at: n.at, kind: 'notice', object_id: n.object_id, actor: 'service', detail: {notice_id: n.notice_id, title: n.title, text: n.text}});
   const visible = items.filter(x => Date.parse(x.at) <= L.now && (!args.before || Date.parse(x.at) < Date.parse(args.before)) &&
     (!args.kinds || args.kinds.some(k => x.kind.startsWith(k))));
-  visible.sort((x, y) => Date.parse(y.at) - Date.parse(x.at));
+  // Newest first. The clock can stand still across several writes, so equal times fall
+  // back to stored order, latest first: a box's last revision always precedes its earlier ones.
+  const order = new Map(items.map((x, i) => [x, i]));
+  visible.sort((x, y) => Date.parse(y.at) - Date.parse(x.at) || order.get(y) - order.get(x));
   const limit = args.limit || 50;
   return {items: visible.slice(0, limit).map(x => ({...x, at: T.iso(Date.parse(x.at), L.zone)})), more: visible.length > limit};
 }

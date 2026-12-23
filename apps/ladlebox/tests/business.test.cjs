@@ -461,3 +461,22 @@ test('recipe.get: nutrition per serving with sodium and potassium from ingredien
   // Without any stated values the minerals are null, not zero.
   assert.equal(open().ok('recipe.get', {recipe_id: 'rcp-0142'}).recipe.nutrition_per_serving.potassium_mg, null);
 });
+
+test('activity.list: changes made at the same clock time are listed latest first', () => {
+  const h = open(), w = '2026w48';
+  const ids = h.ok('menu.list', {week_id: w}).recipes.filter(r => !r.excluded_by_preferences.length).slice(0, 2).map(r => r.recipe_id);
+  select(h, w, [ids[0]]);
+  select(h, w, [ids[1]]);
+  h.ok('box.skip', {box_id: B(w)});
+  h.ok('box.unskip', {box_id: B(w)});
+  h.ok('preferences.update', {diet_tags: ['quick']});
+  h.ok('preferences.update', {diet_tags: ['vegetarian']});
+  const now = h.ok('account.get').account.clock;
+  const items = h.ok('activity.list', {limit: 200}).items;
+  const box = items.filter(x => x.object_id === B(w) && x.kind.startsWith('box.') && x.at === now);
+  assert.deepEqual(box.map(x => x.kind), ['box.unskip', 'box.skip', 'box.selection', 'box.selection']);
+  assert.deepEqual(box.filter(x => x.kind === 'box.selection').map(x => x.detail.selection), [[ids[1]], [ids[0]]]);
+  assert.deepEqual(items.filter(x => x.kind === 'preferences.updated' && x.at === now).map(x => x.detail.diet_tags), [['vegetarian'], ['quick']]);
+  // Times still run newest first over the whole list.
+  for (let i = 1; i < items.length; i++) assert.ok(Date.parse(items[i - 1].at) >= Date.parse(items[i].at));
+});
