@@ -43,5 +43,5 @@ Ladlebox to Mail 1.3.0 over `channel.email`: commit and `mail.get` read-back, du
 | Layout comparison beside HelloFresh | Not run; no reference pages have been captured. Whether saving them is acceptable was asked on PR #306. |
 | `box`, `report`, `billing` layout pairs | N/A, as the reviewer asked: no reference is taken from an order the business filled. |
 | Skip and pause horizon | The seeded default of 8 weeks has not been compared with the product. |
-| Dish photos | 82 of 219 recipes have one; 137 show a titled placeholder because no freely licensed photo of the right dish was found. |
+| Dish photos | 130 of 219 recipes have one; 89 show a titled placeholder because no CC0 or public-domain photo of the right dish was found on Wikimedia Commons (category, title and full-text search, 2026-12-23). CC BY photos were not used; the reviewer asked for CC0 or public domain. |
 | Second-person reproduction and human read of recipes and histories | Not done. |
