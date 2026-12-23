@@ -125,7 +125,7 @@ dl.price .total { font-weight: 800; color: var(--ink); border-top: 1px solid var
 .recipe-card.is-on { border-color: var(--green); }
 .recipe-card.is-soldout .dish { filter: grayscale(1); opacity: .6; }
 .card-link { position: relative; display: block; }
-.dish { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: #e9ece9; }
+.dish { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: #e9ece9; }
 .dish-missing { display: grid; place-items: center; text-align: center; padding: 16px; background: linear-gradient(135deg, #eef3ea, #dfe9df); color: var(--green-dark); font-weight: 700; }
 .premium { position: absolute; left: 10px; bottom: 10px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 800; border-radius: 6px; padding: 3px 8px; }
 .card-body { padding: 12px 14px 4px; flex: 1; }

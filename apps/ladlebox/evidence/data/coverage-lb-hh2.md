@@ -1,7 +1,7 @@
 # Coverage: lb-hh2.json
 
 Environment coverage of lb-hh2.json as loaded by env.load_seed. Account `lb-hh2`, clock `2026-11-18T09:00:00-08:00`, counting zone America/Los_Angeles, window 2025-01-01 → 2026-12-31.
-Seed SHA-256 `2396da79cb07cb638777d03fb46982923a65a8d3b50c1ac15e27b0a36b96d4fd`.
+Seed SHA-256 `2535d9a2ec65f97cac3bf4fb1f20caec3bb95d9ca6ba9c4a7d80e44155a29323`.
 
 - History records in the window: **260** on **209** distinct dates (2025-01-08T20:41:00-07:00 → 2026-11-15T19:50:00-07:00).
 - Catalog: 219 recipes, 105 weekly menus, 217 ingredients.

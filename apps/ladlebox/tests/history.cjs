@@ -8,8 +8,18 @@ const fs = require('node:fs'), path = require('node:path'), assert = require('no
 const {Worker, isMainThread, workerData, parentPort} = require('node:worker_threads');
 const DATES = ['2025-09-15T09:00:00-07:00', '2026-06-15T09:00:00-07:00', '2026-11-20T09:00:00-08:00'];
 if (isMainThread) {
+  // Dish photos: every picture a recipe names exists, is credited and freely licensed, and no two recipes share one.
+  const root = path.join(__dirname, '..'), photos = JSON.parse(fs.readFileSync(path.join(root, 'data/photos.json'), 'utf8'));
+  const recipes = require('../scripts/build-catalog.cjs').buildCatalog().recipes, files = fs.readdirSync(path.join(root, 'public/photos')).sort();
+  assert.deepEqual(files, Object.values(photos).map(p => p.file).sort(), 'public/photos and data/photos.json list the same files');
+  assert.equal(new Set(Object.values(photos).map(p => p.source)).size, files.length, 'no photo is used twice');
+  for (const [id, p] of Object.entries(photos)) {
+    assert.ok(p.title && p.author && /^(CC0 1\.0|Public domain)$/.test(p.license) && p.source.startsWith('https://commons.wikimedia.org/'), `${id} is credited`);
+    assert.equal(recipes.find(r => r.recipe_id === id)?.image, '/photos/' + p.file, `${id} is a recipe and shows its photo`);
+  }
+  console.log(`✔ photos: ${files.length} of ${recipes.length} recipes have one, each credited and used once`);
   Promise.all(['hh1', 'hh2', 'hh3'].map(h => new Promise((ok, no) => { const w = new Worker(__filename, {workerData: h}); w.once('message', ok); w.once('error', no); })))
-    .then(all => { const lines = all.flat(); console.log(lines.map(l => '✔ ' + l).join('\n')); console.log(`PASS: ${lines.length} history checks.`); })
+    .then(all => { const lines = all.flat(); console.log(lines.map(l => '✔ ' + l).join('\n')); console.log(`PASS: ${lines.length + 1} history and photo checks.`); })
     .catch(e => { console.error(e.message); process.exitCode = 1; });
 } else {
   const {generate} = require('../scripts/generate.cjs'), {buildCatalog} = require('../scripts/build-catalog.cjs'), {open, plugin} = require('./harness.cjs');

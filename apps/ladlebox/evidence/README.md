@@ -4,12 +4,12 @@ Runtime 1.6.0, Core API 1.2.0, Mail 1.3.0, Calendar 1.3.0 at this commit. Result
 
 ## Checks
 
-| Check | Command | Result (2026-12-22) |
+| Check | Command | Result (2026-12-23) |
 | --- | --- | --- |
 | Public verifier | `npm run app:verify -- --app apps/ladlebox` | passed |
 | Business tests (smoke fixture) | `node --test apps/ladlebox/tests/business.test.cjs` | 20 of 20 |
-| History loading: three households at 2025-09-15, 2026-06-15 and 2026-11-20; fixtures match the generator | `node apps/ladlebox/tests/history.cjs` | 12 of 12 |
-| Browser control pass, 1440×900, `America/New_York` browser zone | `node apps/ladlebox/tests/browser.cjs` | 65 of 65 |
+| History loading: three households at 2025-09-15, 2026-06-15 and 2026-11-20; fixtures match the generator; photo credits | `node apps/ladlebox/tests/history.cjs` | 13 of 13 |
+| Browser control pass, 1440×900, `America/New_York` browser zone | `node apps/ladlebox/tests/browser.cjs` | 66 of 66 |
 | Connected run with real Mail | `node apps/ladlebox/tests/mail.integration.cjs` | 16 of 16 |
 | README's Calendar pattern with real Calendar | `node apps/ladlebox/tests/calendar-pattern.cjs` | 8 of 8 |
 | Package-only copy, without and with Mail | `node apps/ladlebox/tests/package-only.cjs [--with-mail]` | passed |
@@ -29,7 +29,7 @@ Runtime 1.6.0, Core API 1.2.0, Mail 1.3.0, Calendar 1.3.0 at this commit. Result
 ## Data
 
 - Coverage, counted from the records `env.load_seed` loaded: [`lb-hh2`](data/coverage-lb-hh2.md) (default), [`lb-hh1`](data/coverage-lb-hh1.md), [`lb-hh3`](data/coverage-lb-hh3.md).
-- Real: USDA nutrition for every ingredient. Synthetic: recipes, menus, prices and households. Sources are in [`contribution/dataset.json`](../contribution/dataset.json).
+- Real: USDA nutrition for every ingredient, and the dish photos (Wikimedia Commons, credited in [`data/photos.json`](../data/photos.json)). Synthetic: recipes, menus, prices and households. Sources are in [`contribution/dataset.json`](../contribution/dataset.json).
 
 ## Mail
 
@@ -43,4 +43,5 @@ Ladlebox to Mail 1.3.0 over `channel.email`: commit and `mail.get` read-back, du
 | Layout comparison beside HelloFresh | Not run; no reference pages have been captured. Whether saving them is acceptable was asked on PR #306. |
 | `box`, `report`, `billing` layout pairs | N/A, as the reviewer asked: no reference is taken from an order the business filled. |
 | Skip and pause horizon | The seeded default of 8 weeks has not been compared with the product. |
+| Dish photos | 82 of 219 recipes have one; 137 show a titled placeholder because no freely licensed photo of the right dish was found. |
 | Second-person reproduction and human read of recipes and histories | Not done. |

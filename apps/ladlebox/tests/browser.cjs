@@ -102,6 +102,8 @@ const B = w => `box-lb-hh2-${w}`;
     await shot('menu-recipe');
     await page.keyboard.press('Escape'); await settle();
     check('Escape closes the dialog', (await page.locator('dialog[open]').count()) === 0);
+    const shapes = await page.locator('.recipe-card .dish').evaluateAll(els => els.map(e => [e.tagName, Math.round(e.getBoundingClientRect().width / e.getBoundingClientRect().height * 100)]));
+    check('Every dish picture is 4:3, with photos among them', shapes.some(([t]) => t === 'IMG') && shapes.every(([, r]) => Math.abs(r - 133) <= 2));
     check('No stray "null" or "undefined" on the menu page', !/\b(null|undefined)\b/.test(await page.locator('body').innerText()));
     // The household already filled this box: empty it, then choose two recipes.
     while (await page.locator('.recipe-card .add.added').count()) await page.locator('.recipe-card .add.added').first().click();

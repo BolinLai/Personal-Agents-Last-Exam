@@ -22,6 +22,19 @@
       "generation": null
     },
     {
+      "source_id": "wikimedia-commons-photos",
+      "kind": "collected",
+      "description": "82 dish photos from Wikimedia Commons, each marked CC0 or public domain on its file page and matched to a recipe by eye; cropped to 4:3 and resized to 480x360. Title, author, licence and source page of each are in data/photos.json. They illustrate the kind of dish, not the exact recipe.",
+      "uri": "https://commons.wikimedia.org/",
+      "license": "CC0 1.0 or public domain, per file (data/photos.json)",
+      "usage": "permitted",
+      "collection": {
+        "method": "Wikimedia Commons API, filtered by licence, then chosen by looking at each photo",
+        "collected_at": "2026-12-23T00:30:00-08:00"
+      },
+      "generation": null
+    },
+    {
       "source_id": "generated",
       "kind": "synthetic",
       "description": "Original recipes written for this App (data/recipes-*.txt, drafted with a language model), menus scheduled by scripts/build-catalog.cjs, and household histories replayed through the App's own operations by scripts/generate.cjs.",

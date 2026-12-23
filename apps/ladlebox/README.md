@@ -101,6 +101,7 @@ The default seed is `fixtures/lb-hh2.json`: the Okafor household from January 20
 | Nutrition per 100 g | Real: USDA FoodData Central, SR Legacy (public domain), joined by FDC ID in `data/ingredients.txt`. Where USDA has no exact entry the closest one is used and noted there. |
 | Allergen flags | Set by hand against the FDA's nine major allergens. |
 | 219 recipes | Synthetic: original text in `data/recipes-*.txt`, drafted with a language model. Calories, allergens and most diet tags are computed from the ingredients. Every recipe includes 1 g of salt per serving. |
+| Dish photos | Real: 82 of 219 recipes have a CC0 or public-domain photo from Wikimedia Commons, credited in `data/photos.json`. Each shows the kind of dish, not the exact recipe, so sides and garnishes can differ; the ingredient list and allergen flags are what counts. The other 137 show a titled placeholder. |
 | 105 weekly menus | Synthetic: `scripts/build-catalog.cjs`; 18–26 recipes a week, weighted by season, none repeated within six weeks. |
 | Household histories | Synthetic: `scripts/generate.cjs` replays each household through the App's own operations and events. One box ships short on purpose (`lb-hh1`, 2026w12). |
 
