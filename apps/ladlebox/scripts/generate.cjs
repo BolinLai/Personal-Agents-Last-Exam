@@ -3,7 +3,8 @@
 // Deterministic household-history generator. It replays a household's life
 // through the App's own tools and events (tests/harness.cjs), so every stored
 // record is one the App itself would have written, causally ordered.
-//   node scripts/generate.cjs --catalog FILE --household hh1|hh2|hh3 [--until ISO] [--out FILE]
+//   node scripts/generate.cjs --household hh1|hh2|hh3 [--until ISO] [--out FILE] [--catalog FILE]
+// The catalog defaults to the one scripts/build-catalog.cjs builds from data/.
 const fs = require('node:fs'), path = require('node:path');
 const T = require('../src/time.cjs');
 const {build} = require('../src/ledger.cjs');
@@ -68,20 +69,20 @@ function generate({catalog, household, until}) {
     const lock = L0.lockOf(week), menu = catalog.menus.find(m => m.week_id === week);
     const boxId = `box-${H.account_id}-${week}`;
     const cutoffDate = T.localDate(lock.cutoff, zone);
-    const skipWeek = H.skips.includes(week) || (H.skip_rate && r() < H.skip_rate);
+    const skipWeek = H.skips.includes(week) || (H.skip_rate && r() < H.skip_rate && !H.must_select?.[week]);
     if (skipWeek) {
       const lead = 1 + Math.floor(r() * 12);
       add(beforeCutoff(r, T.addDays(cutoffDate, -lead), zone, lock.cutoff), 'skip', () => h.call('box.skip', {box_id: boxId}));
       if (r() < 0.08) add(beforeCutoff(r, T.addDays(cutoffDate, -Math.max(0, lead - 2)), zone, lock.cutoff), 'unskip', () => h.call('box.unskip', {box_id: boxId}));
     }
-    if (menu && r() < H.select_rate) {
+    if (menu && (r() < H.select_rate || H.must_select?.[week])) {
       const publish = T.localDate(Date.parse(menu.published_at), zone);
       const span = Math.max(1, Math.round((lock.cutoff - Date.parse(menu.published_at)) / T.DAY) - 1);
       const lead = Math.min(span, Math.floor(Math.pow(r(), 2) * 10));
       const day = T.addDays(cutoffDate, -lead) < publish ? publish : T.addDays(cutoffDate, -lead);
       const at = beforeCutoff(r, day, zone, lock.cutoff);
       add(at, 'select', () => chooseRecipes(h, r, H, week, boxId, H.must_select?.[week]));
-      if (r() < H.edit_rate) add(beforeCutoff(r, T.addDays(day, Math.min(lead, 1 + Math.floor(r() * 2))), zone, lock.cutoff), 'edit', () => chooseRecipes(h, r, H, week, boxId));
+      if (r() < H.edit_rate && !H.must_select?.[week]) add(beforeCutoff(r, T.addDays(day, Math.min(lead, 1 + Math.floor(r() * 2))), zone, lock.cutoff), 'edit', () => chooseRecipes(h, r, H, week, boxId));
     }
     if (r() < H.move_rate) {
       const option = pick(r, H.moves);
@@ -145,6 +146,7 @@ function chooseRecipes(h, r, H, week, boxId, must) {
   const pool = liked.length >= plan.recipes_per_week ? liked : ok;
   const n = Math.max(1, Math.min(plan.recipes_per_week, r() < H.full_rate ? plan.recipes_per_week : 1 + Math.floor(r() * plan.recipes_per_week)));
   const chosen = [];
+  if (!pool.length) return {status: 'nothing_eligible'};
   if (must && m.recipes.some(x => x.recipe_id === must && x.available)) chosen.push(must);
   const bag = pool.filter(x => !chosen.includes(x.recipe_id) && (r() < H.premium_rate || !x.premium_surcharge_cents));
   while (chosen.length < n && bag.length) chosen.push(bag.splice(Math.floor(r() * bag.length), 1)[0].recipe_id);
@@ -171,8 +173,8 @@ function substitute(h, r, household, week, boxId, at, swaps) {
 if (require.main === module) {
   const args = {};
   for (let i = 2; i < process.argv.length; i += 2) args[process.argv[i].slice(2)] = process.argv[i + 1];
-  if (!args.catalog || !args.household) throw Error('Usage: generate.cjs --catalog FILE --household hh1|hh2|hh3 [--until ISO] [--out FILE]');
-  const catalog = JSON.parse(fs.readFileSync(path.resolve(args.catalog), 'utf8'));
+  if (!args.household) throw Error('Usage: generate.cjs --household hh1|hh2|hh3 [--until ISO] [--out FILE] [--catalog FILE]');
+  const catalog = args.catalog ? JSON.parse(fs.readFileSync(path.resolve(args.catalog), 'utf8')) : require('./build-catalog.cjs').buildCatalog();
   const until = args.until || '2026-11-18T09:00:00-08:00';
   const t0 = Date.now();
   const {data, log} = generate({catalog, household: args.household, until});

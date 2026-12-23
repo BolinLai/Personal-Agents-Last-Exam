@@ -76,7 +76,9 @@ async function open(run, options = {}) {
   const router = await client(null, null, null, null, 'ladlebox-publisher', {commandArgs: [path.join(a.runtime, 'messaging/service.cjs'),
     '--config', a.configFile, '--publisher', 'ladlebox', '--run', run, '--state-dir', a.stateDir]});
   // Publishes every notice of the current epoch after `after` (a count); the Router deduplicates repeats.
-  async function publish({after = 0} = {}) {
+  // By default only notices created in this run are published, not the seeded history.
+  const seeded = (await ladlebox.call('env.snapshot')).snapshot.data.notices.length;
+  async function publish({after = seeded} = {}) {
     const s = (await ladlebox.call('env.snapshot')).snapshot;
     const out = [];
     for (const n of s.data.notices.slice(after)) {

@@ -226,7 +226,8 @@ export async function menu(ctx) {
       ctx.receipt(`Saved ${chosen.length} of ${limit} recipes for your ${calDay(b.delivery.date)} box.` + (chosen.length < limit ? ` Our chefs will pick the other ${limit - chosen.length} at the cutoff.` : ''));
       ctx.rerender();
     }));
-    rail.replaceChildren(
+    // replaceChildren would print null as text, so absent parts are filtered out.
+    rail.replaceChildren(...[
       h('h2', {}, editable ? 'Your box' : 'In your box'), h('p', {class: 'muted'}, `${calDay(b.delivery.date)} · ${b.delivery.window_label}`),
       h('p', {class: 'count'}, h('strong', {}, `${chosen.length} of ${limit}`), ' recipes selected'),
       h('ol', {class: 'rail-list'}, chosen.map(id => h('li', {}, byId.get(id)?.title || ''))),
@@ -236,7 +237,7 @@ export async function menu(ctx) {
         t.discount ? [h('dt', {}, `Discount (${b.price.discount_percent}%)`), h('dd', {}, money(-t.discount))] : null,
         h('dt', {class: 'total'}, editable ? 'Box total' : 'Total'), h('dd', {class: 'total'}, money(editable ? t.total : b.price?.total_cents ?? 0))),
       editable ? h('p', {class: 'fine'}, `Edit until ${cutoffText(b)} · ${countdown(ctx.account.clock, b.cutoff_at)} left`) : h('p', {class: 'fine'}, `This box is ${STATUS_LABEL[b.status].toLowerCase()} and can no longer be changed.`),
-      errors, editable ? save : null);
+      errors, editable ? save : null].filter(Boolean));
   }
   function card(r) {
     const on = chosen.includes(r.recipe_id), full = chosen.length >= limit;

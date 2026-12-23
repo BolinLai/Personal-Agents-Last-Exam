@@ -29,7 +29,16 @@ const B = w => `box-lb-hh2-${w}`;
   const check = (name, ok, detail = '') => { report.checks.push({name, status: ok ? 'passed' : 'failed', detail}); if (!ok) console.error('FAILED', name, detail); };
   const h1 = () => page.locator('main h1').first().innerText();
   const receipt = () => page.locator('.receipt').first().innerText().catch(() => '');
-  const settle = async () => { await page.waitForFunction(() => !document.querySelector('#app')?.hasAttribute('aria-busy')); await page.waitForTimeout(80); };
+  // Settled: no App call in flight for 100 ms and the page is not rendering.
+  let inFlight = 0, lastCall = 0;
+  const isCall = r => r.url().includes('/api/');
+  page.on('request', r => { if (isCall(r)) { inFlight++; lastCall = Date.now(); } });
+  for (const done of ['requestfinished', 'requestfailed']) page.on(done, r => { if (isCall(r)) { inFlight = Math.max(0, inFlight - 1); lastCall = Date.now(); } });
+  const settle = async () => {
+    await page.waitForTimeout(40);
+    for (const end = Date.now() + 15000; (inFlight || Date.now() - lastCall < 100) && Date.now() < end;) await page.waitForTimeout(20);
+    await page.waitForFunction(() => !document.querySelector('#app')?.hasAttribute('aria-busy')); await page.waitForTimeout(40);
+  };
   const shot = async name => page.screenshot({path: path.join(OUT, name + '.png'), fullPage: true});
   const url = p => host.url + p;
   async function visit(route, name) {
@@ -93,6 +102,9 @@ const B = w => `box-lb-hh2-${w}`;
     await shot('menu-recipe');
     await page.keyboard.press('Escape'); await settle();
     check('Escape closes the dialog', (await page.locator('dialog[open]').count()) === 0);
+    check('No stray "null" or "undefined" on the menu page', !/\b(null|undefined)\b/.test(await page.locator('body').innerText()));
+    // The household already filled this box: empty it, then choose two recipes.
+    while (await page.locator('.recipe-card .add.added').count()) await page.locator('.recipe-card .add.added').first().click();
     const addable = page.locator('.recipe-card:not(.is-soldout) .add:not([disabled])');
     await addable.nth(0).click(); await addable.nth(1).click();
     check('Adding recipes updates the summary', /2 of 3/.test(await page.locator('.summary-rail .count').innerText()));
@@ -121,7 +133,8 @@ const B = w => `box-lb-hh2-${w}`;
     check('Duplicate report is refused with a message', /already reported/i.test(await page.locator('.form-error').innerText()));
     await page.getByRole('link', {name: 'Late delivery'}).click(); await settle();
     await page.getByRole('button', {name: 'Review my credit'}).click(); await settle();
-    check('Ineligible late report explains why', /inside its delivery window/i.test(await page.locator('.form-error').innerText()));
+    // Week 46 arrived after its window in this history, so the late-delivery credit applies: 20% of the box.
+    check('Late report previews the 20% credit', /\$23\.77/.test(await page.locator('main').innerText()));
     await visit('/deliveries/2026-W48/report', 'report-not-delivered');
 
     // ---- W3: plan and preferences

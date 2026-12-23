@@ -40,6 +40,10 @@ module.exports = {
       step('2025-06-29T19:48:00-07:00', 'pause', pause(4)),
       step('2025-10-19T08:55:00-07:00', 'plan', plan(3, 2)),
       step('2026-01-11T20:03:00-08:00', 'plan', plan(2, 2)),
+      // A three-week elimination diet: chef's choice runs out of eligible recipes and a box ships short.
+      step('2026-03-01T09:22:00-08:00', 'preferences', prefs({excluded_allergens: ['egg', 'fish', 'milk', 'peanut', 'sesame', 'shellfish', 'soy', 'tree_nut', 'wheat'],
+        excluded_ingredients: ['ing-cilantro', 'ing-garlic', 'ing-tomato', 'ing-red-pepper', 'ing-chili']})),
+      step('2026-03-22T18:36:00-07:00', 'preferences', prefs({excluded_allergens: [], excluded_ingredients: ['ing-cilantro']})),
       step('2026-04-02T07:41:00-07:00', 'preferences', prefs({diet_tags: ['calorie_smart', 'quick', 'high_protein']})),
       step('2026-07-26T21:19:00-07:00', 'pause', pause(2))
     ]
@@ -71,7 +75,7 @@ module.exports = {
         valid_from: '2026-11-01T00:00:00-06:00', valid_until: '2027-01-01T00:00:00-07:00', eligibility: 'any', label: '15% off 2 boxes'}))
     ],
     // The worked scenario's week-47 box holds the recipe the substitution event targets.
-    must_select: {}
+    must_select: {'2026w47': 'rcp-0142'}
   },
   // A New York couple who turn vegetarian, keep their subscription through a
   // retention offer, cancel, and reactivate with an emailed win-back code.
