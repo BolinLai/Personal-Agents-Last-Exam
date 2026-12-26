@@ -99,6 +99,11 @@ const B = w => `box-lb-hh2-${w}`;
     check('Sort control reorders', page.url().includes('sort=quickest'));
     await page.locator('.card-link').first().click(); await settle();
     check('Recipe details open in a dialog', await page.locator('dialog[open] h2').isVisible());
+    check('Recipe details list the cooking steps', (await page.locator('dialog[open] .method li').count()) >= 5);
+    check('The cooking steps sit below the picture and the ingredients', await page.evaluate(() => {
+      const box = s => document.querySelector('dialog[open] ' + s).getBoundingClientRect(), top = box('.method').top;
+      return box('.dish').bottom <= top && box('.dialog-grid > div:last-child .btn').bottom <= top && Math.abs(box('.dish').width - box('.dialog-grid > div:last-child').width) <= 2;
+    }));
     await shot('menu-recipe');
     await page.keyboard.press('Escape'); await settle();
     check('Escape closes the dialog', (await page.locator('dialog[open]').count()) === 0);

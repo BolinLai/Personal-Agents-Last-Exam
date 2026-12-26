@@ -280,7 +280,8 @@ async function recipeDialog(ctx, id, closeHref) {
         r.description ? h('p', {}, r.description) : null,
         h('p', {class: 'tags'}, r.diet_tags.map(t => h('span', {class: 'tag'}, DIET_LABEL[t]))), allergenBadges(r),
         h('h3', {}, 'Ingredients'), h('ul', {class: 'ingredients'}, r.ingredients.map(i => h('li', {}, `${i.name}`, h('span', {class: 'muted'}, ` ${Math.round(i.grams_per_serving)} g per serving`)))),
-        h('a', {class: 'btn btn-outline', href: closeHref}, 'Close'))));
+        h('a', {class: 'btn btn-outline', href: closeHref}, 'Close'))),
+    r.steps.length ? h('section', {class: 'method'}, h('h3', {}, 'How to make it'), h('ol', {}, r.steps.map(s => h('li', {}, s)))) : null);
   dialog.addEventListener('cancel', e => { e.preventDefault(); ctx.go(closeHref); });
   queueMicrotask(() => { if (dialog.isConnected) dialog.showModal(); else requestAnimationFrame(() => dialog.isConnected && dialog.showModal()); });
   return dialog;

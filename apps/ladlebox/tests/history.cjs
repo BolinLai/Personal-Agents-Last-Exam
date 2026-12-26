@@ -18,8 +18,12 @@ if (isMainThread) {
     assert.equal(recipes.find(r => r.recipe_id === id)?.image, '/photos/' + p.file, `${id} is a recipe and shows its photo`);
   }
   console.log(`✔ photos: ${files.length} of ${recipes.length} recipes have one, each credited and used once`);
+  // Cooking steps: full directions, written for each recipe.
+  for (const r of recipes) assert.ok(r.steps.length >= 5 && r.steps.join(' ').length >= 400, `${r.title} has at least five steps with enough detail to follow`);
+  assert.equal(new Set(recipes.map(r => r.steps.join())).size, recipes.length, 'no two recipes share their steps');
+  console.log(`✔ steps: all ${recipes.length} recipes have at least five, written for that recipe`);
   Promise.all(['hh1', 'hh2', 'hh3'].map(h => new Promise((ok, no) => { const w = new Worker(__filename, {workerData: h}); w.once('message', ok); w.once('error', no); })))
-    .then(all => { const lines = all.flat(); console.log(lines.map(l => '✔ ' + l).join('\n')); console.log(`PASS: ${lines.length + 1} history and photo checks.`); })
+    .then(all => { const lines = all.flat(); console.log(lines.map(l => '✔ ' + l).join('\n')); console.log(`PASS: ${lines.length + 2} history, photo and recipe checks.`); })
     .catch(e => { console.error(e.message); process.exitCode = 1; });
 } else {
   const {generate} = require('../scripts/generate.cjs'), {buildCatalog} = require('../scripts/build-catalog.cjs'), {open, plugin} = require('./harness.cjs');

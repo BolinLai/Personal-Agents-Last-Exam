@@ -21,11 +21,17 @@ function readIngredients() {
   });
 }
 function readRecipes(ingredients) {
-  const seen = new Set();
-  return ['recipes-1.txt', 'recipes-2.txt', 'recipes-3.txt', 'recipes-4.txt'].flatMap(lines).map((l, i) => {
+  const seen = new Set(), entries = [];
+  // A recipe is one line of fields; the indented lines below it are its cooking steps.
+  for (const l of ['recipes-1.txt', 'recipes-2.txt', 'recipes-3.txt', 'recipes-4.txt'].flatMap(lines)) {
+    if (!l.startsWith('  ')) entries.push({l, steps: []});
+    else if (entries.length) entries.at(-1).steps.push(l.trim());
+    else throw Error('Step before any recipe: ' + l.slice(0, 80));
+  }
+  return entries.map(({l, steps}, i) => {
     const p = l.split('|').map(s => s.trim());
-    if (p.length !== 9) throw Error('Bad recipe line: ' + l.slice(0, 80));
-    const [dish, title, subtitle, cuisine, minutes, season, flags, parts, steps] = p;
+    if (p.length !== 8) throw Error('Bad recipe line: ' + l.slice(0, 80));
+    const [dish, title, subtitle, cuisine, minutes, season, flags, parts] = p;
     if (seen.has(title)) throw Error('Repeated title: ' + title);
     seen.add(title);
     const items = [...list(parts), 'salt 1'].map(x => { const [code, g] = x.split(' '); return {ingredient_id: 'ing-' + code, grams: Number(g)}; });
@@ -46,7 +52,7 @@ function readRecipes(ingredients) {
     const contains = [...new Set(used.flatMap(g => g.contains))].sort();
     return {recipe_id: 'rcp-' + String(FIRST_ID + i).padStart(4, '0'), dish, season, title, subtitle, cuisine, diet_tags: tags, ingredients: items, contains,
       may_contain: [...new Set(used.flatMap(g => g.may_contain))].filter(a => !contains.includes(a)).sort(),
-      calories: kcal, prep_minutes: Number(minutes), premium_surcharge_cents: Number(/P(\d+)/.exec(flags)?.[1] || 0), steps: steps.split(' / ')};
+      calories: kcal, prep_minutes: Number(minutes), premium_surcharge_cents: Number(/P(\d+)/.exec(flags)?.[1] || 0), steps};
   });
 }
 function rng(a) { return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }

@@ -145,9 +145,13 @@ dl.price .total { font-weight: 800; color: var(--ink); border-top: 1px solid var
 .rail-list { margin: 0 0 8px; padding-left: 20px; }
 .recipe-dialog { border: 0; border-radius: 16px; padding: 0; max-width: 920px; width: calc(100% - 32px); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
 .recipe-dialog::backdrop { background: rgba(20, 30, 25, .45); }
-.dialog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 24px; }
+.dialog-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 24px; padding: 24px; }
 .dish-large { border-radius: 12px; }
 .ingredients { padding-left: 18px; }
+.method { padding: 0 24px 24px; }
+.method ol { margin: 0; padding-left: 22px; }
+.method li { margin-bottom: 10px; line-height: 1.55; padding-left: 4px; }
+.method li::marker { color: var(--green-dark); font-weight: 700; }
 
 /* Detail pages */
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -205,7 +209,7 @@ dl.price .total { font-weight: 800; color: var(--ink); border-top: 1px solid var
 .empty { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 36px; text-align: center; }
 
 @media (max-width: 960px) {
-  .delivery-panel, .menu-layout, .two-col, .dialog-grid { grid-template-columns: 1fr; }
+  .delivery-panel, .menu-layout, .two-col, .dialog-grid { grid-template-columns: minmax(0, 1fr); }
   .summary-rail { position: static; }
   .topbar-inner { gap: 12px; padding: 0 12px; }
   .who-name { display: none; }

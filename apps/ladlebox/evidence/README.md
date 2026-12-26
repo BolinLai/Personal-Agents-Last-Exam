@@ -4,12 +4,12 @@ Runtime 1.6.0, Core API 1.2.0, Mail 1.3.0, Calendar 1.3.0 at this commit. Result
 
 ## Checks
 
-| Check | Command | Result (2026-12-23) |
+| Check | Command | Result (2026-12-25) |
 | --- | --- | --- |
 | Public verifier | `npm run app:verify -- --app apps/ladlebox` | passed |
 | Business tests (smoke fixture) | `node --test apps/ladlebox/tests/business.test.cjs` | 20 of 20 |
-| History loading: three households at 2025-09-15, 2026-06-15 and 2026-11-20; fixtures match the generator; photo credits | `node apps/ladlebox/tests/history.cjs` | 13 of 13 |
-| Browser control pass, 1440×900, `America/New_York` browser zone | `node apps/ladlebox/tests/browser.cjs` | 66 of 66 |
+| History loading: three households at 2025-09-15, 2026-06-15 and 2026-11-20; fixtures match the generator; photo credits; cooking steps | `node apps/ladlebox/tests/history.cjs` | 14 of 14 |
+| Browser control pass, 1440×900, `America/New_York` browser zone | `node apps/ladlebox/tests/browser.cjs` | 68 of 68 |
 | Connected run with real Mail | `node apps/ladlebox/tests/mail.integration.cjs` | 16 of 16 |
 | README's Calendar pattern with real Calendar | `node apps/ladlebox/tests/calendar-pattern.cjs` | 8 of 8 |
 | Package-only copy, without and with Mail | `node apps/ladlebox/tests/package-only.cjs [--with-mail]` | passed |
